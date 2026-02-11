@@ -1,0 +1,33 @@
+name: Sync Xentral Reports
+
+on:
+  schedule:
+    - cron: "0 2 * * 1" # Every Monday at 02:00 UTC
+  workflow_dispatch:
+
+jobs:
+  sync-reports:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run sync script
+        env:
+          XENTRAL_BASE_URL: ${{ secrets.XENTRAL_BASE_URL }}
+          XENTRAL_API_TOKEN: ${{ secrets.XENTRAL_API_TOKEN }}
+          COLLECTION_ID: ${{ secrets.COLLECTION_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_PG_CONNECTION_STRING: ${{ secrets.SUPABASE_PG_CONNECTION_STRING }}
+        run: npm run sync
+
